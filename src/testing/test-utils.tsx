@@ -2,7 +2,7 @@ import { StrictMode, type ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/context/AuthContext.tsx";
-import { render, type RenderOptions } from "@testing-library/react";
+import { render } from "@testing-library/react";
 
 function makeQueryClient() {
     return (
@@ -33,8 +33,7 @@ export const AllProviders = ({ children }: { children: React.ReactNode }) => {
  * single test 
  */
 export const renderWithProviders = (
-    ui: ReactElement,  // the component being tested
-    options?: Omit<RenderOptions, "wrapper">, // RTL render options
+    ui: ReactElement  // the component being tested
     
     // calls the render() functions and specifies the providers as a wrapper
-) => render(ui, { wrapper: AllProviders, ...options });
+) => render(ui, { wrapper: AllProviders });

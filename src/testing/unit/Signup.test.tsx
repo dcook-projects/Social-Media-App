@@ -2,8 +2,7 @@ import Signup from "@/auth/forms/SignupForm";
 import * as api from "@/lib/supabase/api";
 import { renderWithProviders } from "@/testing/test-utils";
 
-import { MemoryRouter } from "react-router";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, test, expect, vi } from "vitest";
 
@@ -18,13 +17,14 @@ describe("Signup functionality", () => {
 	});
 
 	test("Textboxes contain proper values", async () => {
-		renderWithProviders(<Signup />);
-
-		const textboxes = screen.getAllByRole("textbox");
 		const emailValue = "bademail";
 		const usernameValue = "me";
 		const passwordValue = "thisthis";
 		const confirmPasswordValue = "thisthis";
+
+		renderWithProviders(<Signup />);
+
+		const textboxes = screen.getAllByRole("textbox");
 
 		expect(textboxes.length).toBe(4);
 
@@ -38,9 +38,7 @@ describe("Signup functionality", () => {
 		expect(textboxes[3]).toHaveValue(confirmPasswordValue);
 	});
 
-	test("Mock useSignup()", async () => {
-		renderWithProviders(<Signup />);
-
+	test("Mock createUserAccount() with valid input", async () => {
 		const mockSignup = vi.spyOn(api, "createUserAccount");
 		mockSignup.mockResolvedValue([]);
 
@@ -49,15 +47,20 @@ describe("Signup functionality", () => {
 		const passwordValue = "qqqqqqqq";
 		const confirmPasswordValue = "qqqqqqqq";
 
-		await userEvent.type(screen.getByLabelText(/email/i), emailValue);
-		await userEvent.type(screen.getByLabelText(/username/i), usernameValue);
-		await userEvent.type(screen.getByLabelText(/^password$/i), passwordValue);
-		await userEvent.type(
+		const user = userEvent.setup();
+
+		renderWithProviders(<Signup />);
+
+		const button = screen.getByRole("button");
+
+		await user.type(screen.getByLabelText(/email/i), emailValue);
+		await user.type(screen.getByLabelText(/username/i), usernameValue);
+		await user.type(screen.getByLabelText(/^password$/i), passwordValue);
+		await user.type(
 			screen.getByLabelText(/confirm password/i),
 			confirmPasswordValue,
 		);
 
-		const button = screen.getByRole("button");
 		await userEvent.click(button);
 
 		expect(mockSignup).toHaveBeenCalled();
@@ -68,5 +71,40 @@ describe("Signup functionality", () => {
 			password: passwordValue,
 			confirmPassword: confirmPasswordValue,
 		});
+	});
+
+	test("Mock createUserAccount with invalid input", async () => {
+		const mockSignup = vi.spyOn(api, "createUserAccount");
+		mockSignup.mockRejectedValue(new Error("not called"));
+
+		const emailValue = "a";
+		const usernameValue = "m";
+		const passwordValue = "q";
+		const confirmPasswordValue = "w";
+
+		const user = userEvent.setup();
+
+		renderWithProviders(<Signup />);
+
+		const button = screen.getByRole("button");
+	
+		await user.type(screen.getByLabelText(/email/i), emailValue);
+		await user.type(screen.getByLabelText(/username/i), usernameValue);
+		await user.type(screen.getByLabelText(/^password$/i), passwordValue);
+		await user.type(
+			screen.getByLabelText(/confirm password/i),
+			confirmPasswordValue,
+		);
+
+		await userEvent.click(button);
+
+		expect(mockSignup).not.toHaveBeenCalled();
+		await expect(mockSignup).rejects.toThrow("not called");
+
+		// tests that the zod validation error messages show up
+		expect(await screen.findByText(/name must be at least 2 characters./i)).toBeInTheDocument();
+		expect(await screen.findByText(/invalid email address/i)).toBeInTheDocument();
+		expect(await screen.findByText(/password must be at least 8 characters./i)).toBeInTheDocument();
+		expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
 	});
 });
