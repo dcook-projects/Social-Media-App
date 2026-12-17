@@ -46,6 +46,7 @@ function FileUploader({ value, onChange, maxFiles = MAX_FILES, disabled }: Uploa
 
   const { isDragActive, getRootProps, getInputProps } = useDropzone({
     onDrop,
+    accept: { "image/*": [".jpeg", ".png", ".webp", ".gif"], "application/*": [".pdf"]},
     multiple: true,
     disabled: disabled || (value.length >= maxFiles),
   });

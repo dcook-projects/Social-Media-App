@@ -2,7 +2,7 @@ import Signup from "@/auth/forms/SignupForm";
 import * as api from "@/lib/supabase/api";
 import { renderWithProviders } from "@/testing/test-utils";
 
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, test, expect, vi } from "vitest";
 
