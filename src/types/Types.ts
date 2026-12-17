@@ -10,3 +10,8 @@ export type CompleteUser = {
     bio: string;
 };
 
+export type NewPost = {
+	body: string;
+	file: File[];
+	tags?: string;
+}

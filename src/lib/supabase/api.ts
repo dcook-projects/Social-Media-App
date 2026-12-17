@@ -1,7 +1,9 @@
 import { supabase } from "@/lib/supabaseClient"
-import type { NewUser, CompleteUser } from "@/types/Types";
+import type { NewUser, CompleteUser, NewPost } from "@/types/Types";
 import type { User } from "@supabase/supabase-js";
 
+
+const BUCKET = 'images';
 
 /* Connects to the Supabase API to create a new user in the app and the database */
 export async function createUserAccount(myUser: NewUser) {
@@ -16,10 +18,10 @@ export async function createUserAccount(myUser: NewUser) {
     });
 
     if(error)
-      throw Error;
+      throw error;
 
     // call Supabase API to insert the new user into the database
-    const newUser = insertUserIntoDB({
+    const newUser = await insertUserIntoDB({
       username: myUser.username
     });
 
@@ -33,21 +35,23 @@ export async function createUserAccount(myUser: NewUser) {
 async function checkForSignedInUser() {
   // the call to check if there is already someone signed in 
   const { data: { user } } = await supabase.auth.getUser();
+
   if(user) {
-    console.error("There is already a signed in user!");
-    throw Error;
+    throw new Error("There is already a signed in user!");
   }
 }
 
 async function checkIfUsernameExists(name: string) {
+  // single() ensures that error is not null if select() comes up empty
   const { data } = await supabase
     .from('Users')
     .select('username')
     .eq('username', name)
     .single();
 
-  // single() ensures that error is not null if select() comes up empty
-  if(data) throw Error;  // name was already found in the database
+  // name was already found in the database
+  if(data) throw new Error("This name is already in the database");
+
   return;
 }
 
@@ -107,4 +111,72 @@ export async function getUserDataFromAuthUser(id: string | undefined) {
   }
 
   return data;
+}
+
+/* 
+ * If an error occurred, throw the error, otherwise return the newly inserted
+ * row.
+ */
+export async function createPost(post: NewPost, userId: string) {
+  const paths = await uploadImages(post.file, userId);
+
+  const { data, error } = await supabase
+    .from('Posts')
+    .insert({content: post.body, pictures: post.file, tags: post.tags})
+    .select()
+    .single();
+
+  // if post creation failed, remove all the images from storage
+  if(error) { 
+    if(paths.length > 0)
+      await supabase.storage
+      .from(BUCKET)
+      .remove(paths);
+
+    throw error;
+  }
+
+  return data;
+}
+
+async function uploadImages(files: File[], userId: string) {
+  /*
+   *  Use allSettled so that we have access to files that need to be removed
+   *  in the case that any of them failed to upload.
+   */
+  const results = await Promise.allSettled(
+    files.map(async (file) => {
+      // extract the extension of the file, defaulting to .jpg if none exists
+      const extension = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+      const path = `${userId}/${crypto.randomUUID()}.${extension}`;
+
+      // upload to the storage bucket
+      const { error } = await supabase.storage
+        .from(BUCKET)
+        .upload(path, file, {
+          contentType: file.type,
+          cacheControl: "3600",
+          upsert: false,
+        });
+      
+      if(error) throw error;
+      return path;
+    })
+  );
+
+  // find which files uploaded and get the paths of the ones that succeeded
+  const intermediateResults = results.filter(r => r.status === "fulfilled");
+  const uploaded = intermediateResults.map(result => result.value);
+
+  // if any file upload failed, remove all the ones that succeeded from storage
+  if(results.some(result => result.status === "rejected")) {
+    if(uploaded.length > 0)
+      await supabase.storage
+        .from(BUCKET)
+        .remove(uploaded);
+    
+    throw new Error("At least one image failed to upload");
+  }
+
+  return uploaded;
 }

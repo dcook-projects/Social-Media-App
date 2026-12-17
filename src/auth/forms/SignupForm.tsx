@@ -65,7 +65,7 @@ function SignupForm() {
 					<FieldSet>
 						<FieldLegend>Sign up for a new account</FieldLegend>
 						<FieldDescription>
-							Passwords must be at least 8 characters
+							Passwords must be at least 12 characters
 						</FieldDescription>
 						<Controller
 							name="username"

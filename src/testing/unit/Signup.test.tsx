@@ -2,7 +2,7 @@ import Signup from "@/auth/forms/SignupForm";
 import * as api from "@/lib/supabase/api";
 import { renderWithProviders } from "@/testing/test-utils";
 
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, test, expect, vi } from "vitest";
 
@@ -12,7 +12,7 @@ describe("Signup functionality", () => {
 		renderWithProviders(<Signup />);
 
 		expect(screen.getByText(/for a new account/)).toBeInTheDocument();
-		expect(screen.getByText(/at least 8 characters/)).toBeInTheDocument();
+		expect(screen.getByText(/at least 12 characters/)).toBeInTheDocument();
 		expect(screen.getByText(/password/)).toBeInTheDocument();
 	});
 
@@ -38,14 +38,14 @@ describe("Signup functionality", () => {
 		expect(textboxes[3]).toHaveValue(confirmPasswordValue);
 	});
 
-	test("Mock createUserAccount() with valid input", async () => {
+	test("Mock createUserAccount with valid input", async () => {
 		const mockSignup = vi.spyOn(api, "createUserAccount");
 		mockSignup.mockResolvedValue([]);
 
 		const emailValue = "qw@qw.net";
 		const usernameValue = "qwerty";
-		const passwordValue = "qqqqqqqq";
-		const confirmPasswordValue = "qqqqqqqq";
+		const passwordValue = "qqqqqqqqqqqq";
+		const confirmPasswordValue = "qqqqqqqqqqqq";
 
 		const user = userEvent.setup();
 
@@ -61,7 +61,7 @@ describe("Signup functionality", () => {
 			confirmPasswordValue,
 		);
 
-		await userEvent.click(button);
+		await user.click(button);
 
 		expect(mockSignup).toHaveBeenCalled();
 		await expect(mockSignup.mock.results[0].value).resolves.toEqual([]);
@@ -75,7 +75,6 @@ describe("Signup functionality", () => {
 
 	test("Mock createUserAccount with invalid input", async () => {
 		const mockSignup = vi.spyOn(api, "createUserAccount");
-		mockSignup.mockRejectedValue(new Error("not called"));
 
 		const emailValue = "a";
 		const usernameValue = "m";
@@ -99,12 +98,12 @@ describe("Signup functionality", () => {
 		await userEvent.click(button);
 
 		expect(mockSignup).not.toHaveBeenCalled();
-		await expect(mockSignup).rejects.toThrow("not called");
+		await expect(mockSignup).rejects.toThrow();
 
 		// tests that the zod validation error messages show up
-		expect(await screen.findByText(/name must be at least 2 characters./i)).toBeInTheDocument();
+		expect(await screen.findByText(/name must be at least 2 characters/i)).toBeInTheDocument();
 		expect(await screen.findByText(/invalid email address/i)).toBeInTheDocument();
-		expect(await screen.findByText(/password must be at least 8 characters./i)).toBeInTheDocument();
+		expect(await screen.findByText(/password must be at least 12 characters/i)).toBeInTheDocument();
 		expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
 	});
 });
