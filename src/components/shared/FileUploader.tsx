@@ -46,7 +46,12 @@ function FileUploader({ value, onChange, maxFiles = MAX_FILES, disabled }: Uploa
 
   const { isDragActive, getRootProps, getInputProps } = useDropzone({
     onDrop,
-    accept: { "image/*": [".jpeg", ".png", ".webp", ".gif"], "application/*": [".pdf"]},
+    accept: { 
+      "image/jpeg": [".jpeg", ".jpg"],
+      "image/png": [".png"],
+      "image/webp": [".webp"],
+      "image/gif": [".gif"],
+    },
     multiple: true,
     disabled: disabled || (value.length >= maxFiles),
   });
@@ -75,7 +80,7 @@ function FileUploader({ value, onChange, maxFiles = MAX_FILES, disabled }: Uploa
       {previews.length > 0 && (
         <ul className="grid grid-cols-3 gap-1.5">
           {previews.map((src, i) => (
-            <li key={src}>
+            <li key={src} className="relative">
               <img 
                 src={src}
                 className="rounded object-cover"
