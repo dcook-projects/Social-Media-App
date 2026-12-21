@@ -28,12 +28,14 @@ function FileUploader({ value, onChange, maxFiles = MAX_FILES, disabled }: Uploa
   const onDrop = useCallback(
     // accepted and rejected are provided by react-dropzone
     (accepted: File[], rejected: FileRejection[]) => {
+      const spaceRemaining = maxFiles - value.length
+
       // accepted only counts the files in the last drop
-      if(accepted.length >= maxFiles)
+      if(accepted.length > spaceRemaining)
         toast.error("Maximum of 8 files are allowed");
 
       // create an array of files to add, up to how much room is left
-      const toAdd = accepted.slice(0, Math.max(maxFiles));
+      const toAdd = accepted.slice(0, Math.max(spaceRemaining, 0));
       if(toAdd.length != 0)
         onChange([...value, ...toAdd]);
 

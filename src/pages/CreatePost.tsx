@@ -75,7 +75,6 @@ function CreatePost() {
 										{...field}
 										id="body"
 										placeholder="Enter your thoughts..."
-										required
 									/>
 									{fieldState.invalid && (
 										<FieldError errors={[fieldState.error]} />
