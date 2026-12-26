@@ -180,3 +180,18 @@ async function uploadImages(files: File[], userId: string) {
 
   return uploaded;
 }
+
+/*
+ * Gets the posts for the home page. CHANGE TO GET ALL FOLLOWERS' POSTS LATER.
+ * 
+ */
+export async function getUserPosts(userId: string) {
+  const { data, error } = await supabase
+    .from("Posts")
+    .select("*")
+    .eq("creator", userId)
+    .order("created_at", { ascending: false });
+
+  if(error) throw error;
+  return data;
+}

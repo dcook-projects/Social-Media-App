@@ -7,8 +7,10 @@ import {
     getUserDataFromAuthUser,
     signUserIn,
     signUserOut,
-    createPost
+    createPost,
+    getUserPosts
 } from "@/lib/supabase/api";
+import { useUserContext } from '@/context/AuthContext';
 
 
 export function useCreateUserAccount() {
@@ -40,5 +42,16 @@ export function useGetUserData(id: string | undefined) {
 export function useCreatePost() {
     return useMutation({
         mutationFn: ({ post, userId }: { post: NewPost, userId: string }) => createPost(post, userId),
+    })
+}
+
+export function useGetUserPosts() {
+    const { user } = useUserContext();
+    const userId = user?.id;
+
+    return useQuery({
+        queryKey: ["get_user_posts", userId],
+        queryFn: () => getUserPosts(userId!), // the enabled statement ensures there is a user
+        enabled: !!userId,
     })
 }
