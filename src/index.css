@@ -9,6 +9,12 @@ body {
 	@apply bg-[#000] text-white min-h-screen;
 }
 
+@layer utilities {
+	.card-primary {
+		@apply flex flex-col overflow-hidden bg-[#333] items-center justify-evenly min-w-sm max-w-sm max-h-[50svh] p-2 rounded-4xl mb-4 border border-solid border-white;
+	}
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Inter Variable', sans-serif;

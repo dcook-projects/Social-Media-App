@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 
 import { useGetUserPosts } from "@/lib/tanstack-query/queries";
 import { supabase } from "@/lib/supabaseClient";
+import MyCard from "@/components/shared/MyCard";
 
 
 function Home() {
@@ -19,13 +20,15 @@ function Home() {
       <ul>
         {posts.map((post) => (
           <li key={post.id}>
-            <p>{post.content}</p>
-            {post.image_paths?.map((path: string) => (
-              <img
-                key={path}
-                src={supabase.storage.from("Posts").getPublicUrl(path).data.publicUrl}
-              />
-            ))}
+            <MyCard>
+              <p>{post.content}</p>
+              {post.image_paths?.map((path: string) => (
+                <img
+                  key={path}
+                  src={supabase.storage.from("Posts").getPublicUrl(path).data.publicUrl}
+                />
+              ))}
+            </MyCard>
           </li>
         ))}
       </ul>
