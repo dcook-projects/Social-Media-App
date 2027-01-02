@@ -122,7 +122,7 @@ export async function createPost(post: NewPost, userId: string) {
 
   const { data, error } = await supabase
     .from('Posts')
-    .insert({content: post.body, pictures: post.file, tags: post.tags})
+    .insert({content: post.body, pictures: paths, tags: post.tags})
     .select()
     .single();
 

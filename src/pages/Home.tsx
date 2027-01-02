@@ -9,11 +9,15 @@ function Home() {
 
   const { data: posts, isPending: isLoadingPostsPending, isError } = useGetUserPosts();
 
-  if(isLoadingPostsPending) return <h2>Loading posts...</h2>;
-  if(isError) return <h2>There was an error loading your posts</h2>;
-  if(posts.length === 0) return <h2>You don't have any posts!</h2>;
+  if(isLoadingPostsPending) 
+    return <h2 className="flex min-h-svh flex-col items-center justify-center">Loading posts...</h2>;
 
-  console.log(posts);
+  if(isError) 
+    return <h2 className="flex min-h-svh flex-col items-center justify-center">There was an error loading your posts</h2>;
+
+  if(posts.length === 0) 
+    return <h2 className="flex min-h-svh flex-col items-center justify-center">You don't have any posts!</h2>;
+
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center">
@@ -22,12 +26,14 @@ function Home() {
           <li key={post.id}>
             <MyCard>
               <p>{post.content}</p>
-              {post.image_paths?.map((path: string) => (
-                <img
-                  key={path}
-                  src={supabase.storage.from("Posts").getPublicUrl(path).data.publicUrl}
-                />
-              ))}
+              <div className="flex">
+                {post.pictures?.map((path: string) => (
+                  <img className="rounded-[30px] pt-4 pl-4"
+                    key={path}
+                    src={supabase.storage.from("images").getPublicUrl(path).data.publicUrl}
+                  />
+                ))}
+              </div>
             </MyCard>
           </li>
         ))}
